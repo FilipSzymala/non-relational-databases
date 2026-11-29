@@ -1,0 +1,54 @@
+﻿name: bank-cassandra-2
+
+x-cassandra-node: &cassandra-node
+  image: cassandra:5.0.9
+  mem_limit: 1900m
+  environment:
+    CASSANDRA_CLUSTER_NAME: bank-cassandra-2
+    CASSANDRA_SEEDS: cassandra1
+    CASSANDRA_DC: dc1
+    CASSANDRA_RACK: rack1
+    CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+    CASSANDRA_NUM_TOKENS: '16'
+    MAX_HEAP_SIZE: 768M
+    HEAP_NEWSIZE: 128M
+  healthcheck:
+    test: [CMD, cqlsh, localhost, '9042', -e, 'SELECT release_version FROM system.local;']
+    interval: 20s
+    timeout: 10s
+    retries: 10
+    start_period: 90s
+
+services:
+  cassandra1:
+    <<: *cassandra-node
+    ports:
+      - '127.0.0.1:9142:9042'
+    networks:
+      cassandranet:
+        ipv4_address: 172.25.0.101
+    volumes:
+      - cassandra1_data:/var/lib/cassandra
+
+  cassandra2:
+    <<: *cassandra-node
+    depends_on:
+      cassandra1:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:9143:9042'
+    networks:
+      cassandranet:
+        ipv4_address: 172.25.0.102
+    volumes:
+      - cassandra2_data:/var/lib/cassandra
+
+networks:
+  cassandranet:
+    ipam:
+      config:
+        - subnet: 172.25.0.0/24
+
+volumes:
+  cassandra1_data:
+  cassandra2_data:

@@ -1,0 +1,69 @@
+name: bank-cassandra-3
+
+x-cassandra-node: &cassandra-node
+  image: cassandra:5.0.9
+  cpus: 2
+  mem_limit: ${CASSANDRA_MEM_LIMIT:-1900m}
+  environment:
+    CASSANDRA_CLUSTER_NAME: nbd-cassandra-cluster
+    CASSANDRA_SEEDS: cassandra1
+    CASSANDRA_DC: dc1
+    CASSANDRA_RACK: rack1
+    CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+    CASSANDRA_NUM_TOKENS: '16'
+    MAX_HEAP_SIZE: ${CASSANDRA_MAX_HEAP:-768M}
+    HEAP_NEWSIZE: ${CASSANDRA_HEAP_NEWSIZE:-128M}
+  healthcheck:
+    test: [CMD, cqlsh, localhost, '9042', -e, 'SELECT release_version FROM system.local;']
+    interval: 20s
+    timeout: 10s
+    retries: 10
+    start_period: 90s
+
+services:
+  cassandra1:
+    <<: *cassandra-node
+    ports:
+      - '127.0.0.1:9042:9042'
+    networks:
+      cassandranet:
+        ipv4_address: 172.24.0.101
+    volumes:
+      - cassandra1_data:/var/lib/cassandra
+
+  cassandra2:
+    <<: *cassandra-node
+    depends_on:
+      cassandra1:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:9043:9042'
+    networks:
+      cassandranet:
+        ipv4_address: 172.24.0.102
+    volumes:
+      - cassandra2_data:/var/lib/cassandra
+
+  cassandra3:
+    <<: *cassandra-node
+    depends_on:
+      cassandra2:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:9044:9042'
+    networks:
+      cassandranet:
+        ipv4_address: 172.24.0.103
+    volumes:
+      - cassandra3_data:/var/lib/cassandra
+
+networks:
+  cassandranet:
+    ipam:
+      config:
+        - subnet: 172.24.0.0/24
+
+volumes:
+  cassandra1_data:
+  cassandra2_data:
+  cassandra3_data:
