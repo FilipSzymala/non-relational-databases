@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class CassandraFailoverTest {
     @Test
     void twoNodeQuorumIsUnavailableWhenOneNodeStops() throws Exception {
-        assumeTrue(Boolean.getBoolean("cassandra.failover.two"));
+//        assumeTrue(Boolean.getBoolean("cassandra.failover.two"));
         boolean legacy = Boolean.getBoolean("cassandra.integration.legacyPorts");
         Path compose = Path.of("src", "Docker", "docker-compose-2.yml").toAbsolutePath();
         try (CqlSession session = legacy ? CassandraSessionFactory.connectThreeNodes() : CassandraSessionFactory.connectTwoNodes()) {

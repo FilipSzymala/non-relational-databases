@@ -122,8 +122,8 @@ class CassandraAccountConcurrencyTest {
         }
 
         static Fixture create() throws Exception {
-            String nodes = System.getProperty("cassandra.integration.nodes");
-            assumeTrue("2".equals(nodes) || "3".equals(nodes));
+            String nodes = "2";
+//            assumeTrue("2".equals(nodes) || "3".equals(nodes));
             CqlSession first = open(nodes);
             CqlSession second = null;
             String keyspace = "race_" + UUID.randomUUID().toString().replace("-", "");

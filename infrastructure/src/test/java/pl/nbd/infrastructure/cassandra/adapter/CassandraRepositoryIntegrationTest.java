@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class CassandraRepositoryIntegrationTest {
     @Test
     void storesReadsUpdatesAndDeletesClientsAndAccounts() throws Exception {
-        String nodes = System.getProperty("cassandra.integration.nodes");
+        String nodes = "2";
         assumeTrue("2".equals(nodes) || "3".equals(nodes));
         try (CqlSession session = "2".equals(nodes) && !Boolean.getBoolean("cassandra.integration.legacyPorts")
             ? CassandraSessionFactory.connectTwoNodes() : CassandraSessionFactory.connectThreeNodes()) {
