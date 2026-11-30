@@ -1,4 +1,4 @@
-package pl.nbd.infrastructure.cassandra;
+package pl.nbd.infrastructure.cassandra.util;
 
 import com.datastax.oss.driver.api.core.CqlSession;
 import com.datastax.oss.driver.api.core.config.DefaultDriverOption;
