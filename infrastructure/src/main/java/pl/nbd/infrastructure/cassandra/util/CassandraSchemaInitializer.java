@@ -20,6 +20,11 @@ public final class CassandraSchemaInitializer {
             : CassandraSessionFactory.connectThreeNodes()) {
             executeScript(session, "/cassandra/keyspace-" + args[0] + ".cql");
             executeScript(session, "/cassandra/tables.cql");
+            var column = session.execute("SELECT column_name FROM system_schema.columns "
+                + "WHERE keyspace_name = 'bank' AND table_name = 'accounts_by_id' AND column_name = 'version'").one();
+            if (column == null) {
+                session.execute("ALTER TABLE bank.accounts_by_id ADD version uuid");
+            }
         }
         System.out.println("Schemat Cassandry został utworzony.");
     }

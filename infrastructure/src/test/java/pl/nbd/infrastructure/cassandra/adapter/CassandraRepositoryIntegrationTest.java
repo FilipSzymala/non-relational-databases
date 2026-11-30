@@ -8,6 +8,7 @@ import pl.nbd.bank.bank.account.enums.*;
 import pl.nbd.bank.bank.client.*;
 import pl.nbd.bank.bank.operation.AtmDeposit;
 import pl.nbd.bank.bank.shared.Money;
+import pl.nbd.bank.repository.VersionedAccount;
 import pl.nbd.infrastructure.cassandra.util.CassandraSessionFactory;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
@@ -48,8 +49,25 @@ class CassandraRepositoryIntegrationTest {
                 assertTrue(repositories.clients().findByPersonalId(previousPersonalId).isEmpty());
                 assertEquals(clientId, repositories.clients().findByPersonalId(client.getPersonalId()).orElseThrow().getId());
                 account.credit(Money.pln("25"));
-                repositories.accounts().save(account);
+                VersionedAccount current = repositories.accounts().findVersionedById(account.getId()).orElseThrow();
+                current = repositories.accounts().saveVersioned(new VersionedAccount(account, current.version()));
                 assertEquals(Money.pln("125"), repositories.accounts().findByAccountNumber(account.getAccountNumber()).orElseThrow().getBalance());
+                VersionedAccount first = repositories.accounts().findVersionedById(account.getId()).orElseThrow();
+                VersionedAccount stale = repositories.accounts().findVersionedById(account.getId()).orElseThrow();
+                first.account().credit(Money.pln("1"));
+                current = repositories.accounts().saveVersioned(first);
+                stale.account().credit(Money.pln("2"));
+                assertThrows(java.util.ConcurrentModificationException.class,
+                    () -> repositories.accounts().saveVersioned(stale));
+                account = current.account();
+                AccountNumber previousNumber = account.getAccountNumber();
+                AccountNumber replacementNumber = new AccountNumber(UUID.randomUUID().toString().replace("-", "") + UUID.randomUUID().toString().replace("-", ""));
+                account = new PersonalAccount(account.getId(), clientId, account.getCreatedAt(), replacementNumber,
+                    account.getBalance(), account.getStatus(), AccountTier.DEFAULT);
+                repositories.accounts().saveVersioned(new VersionedAccount(account, current.version()));
+                assertTrue(repositories.accounts().findByAccountNumber(previousNumber).isEmpty());
+                assertEquals(account.getId(), repositories.accounts().findByAccountNumber(replacementNumber).orElseThrow().getId());
+                assertEquals(1, repositories.accounts().findByOwnerId(clientId).size());
                 repositories.operations().save(deposit);
                 assertEquals(deposit.getId(), repositories.operations().findById(deposit.getId()).orElseThrow().getId());
                 assertTrue(repositories.operations().findByAccountId(account.getId()).stream().anyMatch(op -> op.getId().equals(deposit.getId())));

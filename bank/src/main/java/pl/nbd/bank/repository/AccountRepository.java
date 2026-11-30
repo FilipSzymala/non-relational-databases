@@ -9,8 +9,10 @@ import java.util.UUID;
 
 public interface AccountRepository {
     Optional<Account> findById(UUID id);
+    Optional<VersionedAccount> findVersionedById(UUID id);
     Optional<Account> findByAccountNumber(AccountNumber accountNumber);
     List<Account> findByOwnerId(UUID ownerId);
     void save(Account account);
+    VersionedAccount saveVersioned(VersionedAccount account);
     void deleteById(UUID id);
 }

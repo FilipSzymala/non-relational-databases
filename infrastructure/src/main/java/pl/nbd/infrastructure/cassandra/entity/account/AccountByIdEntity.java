@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 public class AccountByIdEntity implements AccountData {
     @PartitionKey
     private UUID accountId;
+    private UUID version;
     private UUID ownerId;
     private Instant createdAt;
     private String accountNumber;
@@ -54,6 +55,14 @@ public class AccountByIdEntity implements AccountData {
 
     public UUID getAccountId() {
         return accountId;
+    }
+
+    public UUID getVersion() {
+        return version;
+    }
+
+    public void setVersion(UUID version) {
+        this.version = version;
     }
 
     public void setAccountId(UUID accountId) {

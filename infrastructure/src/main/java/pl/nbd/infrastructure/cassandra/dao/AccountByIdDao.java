@@ -10,6 +10,12 @@ public interface AccountByIdDao {
     @Select
     AccountByIdEntity find(UUID accountId);
 
+    @Insert(ifNotExists = true, nullSavingStrategy = com.datastax.oss.driver.api.mapper.entity.saving.NullSavingStrategy.SET_TO_NULL)
+    boolean insertIfAbsent(AccountByIdEntity entity);
+
+    @Update(customIfClause = "version = :expectedVersion AND account_type = :expectedType", nullSavingStrategy = com.datastax.oss.driver.api.mapper.entity.saving.NullSavingStrategy.SET_TO_NULL)
+    boolean updateIfVersion(AccountByIdEntity entity, UUID expectedVersion, String expectedType);
+
     @Insert(nullSavingStrategy = com.datastax.oss.driver.api.mapper.entity.saving.NullSavingStrategy.SET_TO_NULL)
     void save(AccountByIdEntity entity);
 

@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS bank.clients_by_personal_id (
 
 CREATE TABLE IF NOT EXISTS bank.accounts_by_id (
     account_id uuid PRIMARY KEY,
+    version uuid,
     owner_id uuid,
     created_at timestamp,
     account_number text,
