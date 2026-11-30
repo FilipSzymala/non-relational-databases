@@ -6,6 +6,7 @@ import com.datastax.oss.driver.api.core.config.DriverConfigLoader;
 import com.datastax.oss.driver.api.core.CqlSessionBuilder;
 
 import java.net.InetSocketAddress;
+import java.time.Duration;
 
 public final class CassandraSessionFactory {
     private CassandraSessionFactory() {
@@ -22,6 +23,8 @@ public final class CassandraSessionFactory {
     private static CqlSession connect(int... ports) {
         DriverConfigLoader config = DriverConfigLoader.programmaticBuilder()
             .withString(DefaultDriverOption.ADDRESS_TRANSLATOR_CLASS, DockerAddressTranslator.class.getName())
+            .withString(DefaultDriverOption.REQUEST_CONSISTENCY, "LOCAL_QUORUM")
+            .withDuration(DefaultDriverOption.REQUEST_TIMEOUT, Duration.ofSeconds(10))
             .build();
 
         CqlSessionBuilder builder = CqlSession.builder()
