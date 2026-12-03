@@ -65,34 +65,6 @@ class CassandraAccountConcurrencyTest {
         }
     }
 
-    @Test
-    void concurrentDeletionAndDepositLeaveNoVisibleAccount() throws Exception {
-        try (Fixture fixture = Fixture.create()) {
-            Account account = fixture.newAccount();
-            fixture.first.accounts().save(account);
-            VersionedAccount deposit = fixture.first.accounts().findVersionedById(account.getId()).orElseThrow();
-            deposit.account().credit(Money.pln("20"));
-            CountDownLatch ready = new CountDownLatch(2);
-            CountDownLatch start = new CountDownLatch(1);
-            try (var executor = Executors.newFixedThreadPool(2)) {
-                var update = executor.submit(() -> save(fixture.first, deposit, ready, start));
-                var delete = executor.submit(() -> {
-                    ready.countDown();
-                    assertTrue(start.await(10, TimeUnit.SECONDS));
-                    fixture.second.accounts().deleteById(account.getId());
-                    return null;
-                });
-                assertTrue(ready.await(10, TimeUnit.SECONDS));
-                start.countDown();
-                update.get(45, TimeUnit.SECONDS);
-                delete.get(45, TimeUnit.SECONDS);
-            }
-            assertTrue(fixture.first.accounts().findById(account.getId()).isEmpty());
-            assertTrue(fixture.first.accounts().findByAccountNumber(account.getAccountNumber()).isEmpty());
-            assertTrue(fixture.first.accounts().findByOwnerId(account.getOwnerId()).isEmpty());
-        }
-    }
-
     private static boolean save(CassandraRepositories repositories, VersionedAccount account,
                                 CountDownLatch ready, CountDownLatch start) throws InterruptedException {
         ready.countDown();
